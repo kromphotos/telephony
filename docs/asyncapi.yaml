@@ -1,57 +1,69 @@
 asyncapi: '2.6.0'
+
 info:
-  title: Telephony Events
+  title: Call events for ATS
   version: '1.0.0'
-  description: События, которые Телефония отправляет в АТС через RabbitMQ
+  description: События звонков, которые АТС получает от Телефонии через RabbitMQ.
+
+defaultContentType: application/json
 
 channels:
-  telephony.events:
-    description: Exchange для событий телефонных звонков
+  call.event:
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: telephony.events
+          type: direct
+          durable: true
+          autoDelete: false
+        bindingVersion: '0.3.0'
+
+  ats.events:
+    description: >
+      При подключении АТС объявляет обменник telephony.events,
+      очередь ats.events и привязывает её к обменнику с ключом call.event.
+    bindings:
+      amqp:
+        is: queue
+        queue:
+          name: ats.events
+          durable: true
+          exclusive: false
+          autoDelete: false
+        bindingVersion: '0.3.0'
     publish:
-      operationId: publishCallEvent
+      summary: АТС получает событие звонка из очереди ats.events
       message:
-        $ref: '#/components/messages/CallEvent'
+        name: CallEvent
+        payload:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [type, phoneNumber, time]
+              properties:
+                type:
+                  type: string
+                  enum: [INCOMING, CANCELLED]
+                phoneNumber:
+                  type: string
+                time:
+                  type: string
+                  format: date-time
 
-
-components:
-  messages:
-    CallEvent:
-      name: CallEvent
-      title: Событие звонка
-      description: Одно из четырех событий INCOMING, CANCELLED, ANSWERED, ENDED
-      payload:
-        $ref: '#/components/schemas/CallEventSchema'
-
-  schemas:
-    CallEventSchema:
-      type: object
-      required:
-        - type
-        - phoneNumber
-        - time
-      properties:
-        type:
-          type: string
-          enum: [INCOMING, CANCELLED, ANSWERED, ENDED]
-        phoneNumber:
-          type: string
-          example: "8-909-589-45-82"
-        extensionNumber:
-          type: integer
-          example: 113
-        operatorName:
-          type: string
-          example: "Вася"
-        time:
-          type: string
-          format: date-time
-          example: "2026-10-05T08:30:00Z"
-        
-
-
-
-
-
-
-
-   
+            - type: object
+              additionalProperties: false
+              required: [type, phoneNumber, time, extensionNumber, operatorName]
+              properties:
+                type:
+                  type: string
+                  enum: [ANSWERED, ENDED]
+                phoneNumber:
+                  type: string
+                time:
+                  type: string
+                  format: date-time
+                extensionNumber:
+                  type: integer
+                operatorName:
+                  type: string

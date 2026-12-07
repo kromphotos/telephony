@@ -1,6 +1,8 @@
 package com.kristina.telephony.client;
 
 import com.google.gwt.core.client.EntryPoint;
+import com.google.gwt.dom.client.Style.FontWeight;
+import com.google.gwt.dom.client.Style.Unit;
 import com.google.gwt.user.client.Timer;
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.Window.ClosingEvent;
@@ -15,28 +17,32 @@ import com.kristina.telephony.client.tree.TreePresenter;
 import com.kristina.telephony.client.tree.TreeView;
 
 public class TelephonyEntryPoint implements EntryPoint {
-    private static final String ACTIVE_CALLS_HEADER = "Active calls:";
-    private static final String CALLS_QUEUE_HEADER = "Queue calls:";
+    private static final String ACTIVE_CALLS_HEADER = "Текущие звонки:";
     private static final int REFRESH_INTERVAL_MS = 5000;
 
     public void onModuleLoad() {
         TreeView treeView = new TreeView();
         TreePresenter treePresenter = new TreePresenter(treeView);
 
-        ActiveCallsView acvtiveCallsView = new ActiveCallsView();
-        new ActiveCallsPresenter(acvtiveCallsView);
+        ActiveCallsView activeCallsView = new ActiveCallsView();
+        new ActiveCallsPresenter(activeCallsView);
 
         FlowPanel mainPanel = new FlowPanel();
 
         FlowPanel leftColumn = new FlowPanel();
         leftColumn.setWidth("400px");
-        leftColumn.add(new Label(CALLS_QUEUE_HEADER));
         treePresenter.go(leftColumn);
 
         FlowPanel rightColumn = new FlowPanel();
         rightColumn.setWidth("400px");
-        rightColumn.add(new Label(ACTIVE_CALLS_HEADER));
-        rightColumn.add(acvtiveCallsView);
+
+        Label activeCallsHeader = new Label(ACTIVE_CALLS_HEADER);
+
+        activeCallsHeader.getElement().getStyle().setFontWeight(FontWeight.BOLD);
+        activeCallsHeader.getElement().getStyle().setMarginBottom(6, Unit.PX);
+
+        rightColumn.add(activeCallsHeader);
+        rightColumn.add(activeCallsView);
 
         mainPanel.add(leftColumn);
         mainPanel.add(rightColumn);

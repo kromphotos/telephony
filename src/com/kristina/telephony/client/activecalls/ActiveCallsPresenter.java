@@ -17,8 +17,8 @@ import com.kristina.telephony.shared.ActiveCall;
 import com.kristina.telephony.shared.TelephonyException;
 
 public class ActiveCallsPresenter implements AnswerCallEventHandler, RefreshEventHandler {
-    private static final String ERROR_UNKNOWN = "An unknown error occurred";
-    private static final String ERROR_NO_SELECTION = "Please select a call first";
+    private static final String ERROR_UNKNOWN = "Произошла неизвесная ошибка!";
+    private static final String ERROR_NO_SELECTION = "Пожалуйста выберите звонок!";
 
     private ActiveCallsInterface view;
 
@@ -31,7 +31,9 @@ public class ActiveCallsPresenter implements AnswerCallEventHandler, RefreshEven
         view.setHandler(new ActiveCallsViewHandler() {
             @Override
             public void onActiveCallSelected(Long extensionNumber) {
-                selectedExtension = extensionNumber;
+                selectedExtension = extensionNumber.equals(selectedExtension)
+                        ? null
+                        : extensionNumber;
                 convertToData();
             }
 

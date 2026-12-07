@@ -22,11 +22,10 @@ import com.kristina.telephony.shared.Room;
 import com.kristina.telephony.shared.TelephonyException;
 
 public class TreePresenter implements CallEndedEventHandler, QueuePresenter.PhoneSelectionHandler, RefreshEventHandler {
-    private static final String ERROR_UNKNOWN = "An unknown error occurred";
-    private static final String ERROR_NO_SELECTION = "Please select apparatus and phone first";
+    private static final String ERROR_UNKNOWN = "Произошла неизвестная ошибка!";
+    private static final String ERROR_NO_SELECTION = "Пожалуйста выберите сначала аппарат и телефон!";
 
     private TreeInterface view;
-    private QueuePresenter queuePresenter;
     private QueueView queueView;
 
     private List<Room> currentRooms = new ArrayList<>();
@@ -41,12 +40,15 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         this.view = view;
 
         queueView = new QueueView();
-        queuePresenter = new QueuePresenter(queueView, this);
+        new QueuePresenter(queueView, this);
 
         view.setHandler(new TreeInterface.TreeViewHandler() {
             @Override
             public void onApparatusSelected(Long extensionNumber) {
-                selectedExtensionNumber = extensionNumber;
+                selectedExtensionNumber = extensionNumber.equals(selectedExtensionNumber)
+                        ? null
+                        : extensionNumber;
+                ;
                 renderTree();
                 updateAnswerButtonState();
             }
@@ -92,7 +94,9 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         roomNamesMap.clear();
 
         if (currentRooms == null || currentRooms.isEmpty()) {
+            selectedExtensionNumber = null;
             renderTree();
+            updateAnswerButtonState();
             return;
         }
 
@@ -102,7 +106,7 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         for (final Room room : currentRooms) {
             roomNamesMap.put(room.getId(), room.getName());
             roomsMap.put(room.getId(), new ArrayList<TreeViewData>());
-            
+
             AppGwtService.get().getApparatusInRoom(room.getId(), new AsyncCallback<List<Apparatus>>() {
                 @Override
                 public void onSuccess(List<Apparatus> apparatuses) {
@@ -118,6 +122,7 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
 
                     loadedCount[0]++;
                     if (loadedCount[0] == totalRooms) {
+                        clearUnavailableApparatusSelection();
                         renderTree();
                         updateAnswerButtonState();
                     }
@@ -135,6 +140,23 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         }
     }
 
+    private void clearUnavailableApparatusSelection() {
+        if (selectedExtensionNumber == null) {
+            return;
+        }
+
+        for (List<TreeViewData> apparatuses : roomsMap.values()) {
+            for (TreeViewData apparatus : apparatuses) {
+                if (selectedExtensionNumber.equals(apparatus.getExtensionNumber())
+                        && !apparatus.isBusy()) {
+                    return;
+                }
+            }
+        }
+
+        selectedExtensionNumber = null;
+    }
+
     private void renderTree() {
         view.showTree(roomsMap, roomNamesMap, selectedExtensionNumber);
     }
@@ -143,7 +165,6 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         view.setAnswerButtonEnabled((selectedExtensionNumber != null && selectedPhone != null));
     }
 
-    //ОБРАБОТКА НАЖАТИЯ НА КНОПКУ ОТВЕТИТЬ
     private void answerCall() {
         if (selectedExtensionNumber == null || selectedPhone == null) {
             view.showError(ERROR_NO_SELECTION);
@@ -184,9 +205,8 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
     @Override
     public void onCallEnded(CallEndedEvent event) {
         loadRooms();
-        //updateAnswerButtonState();
     }
-    
+
     @Override
     public void onRefresh(RefreshEvent event) {
         loadRooms();

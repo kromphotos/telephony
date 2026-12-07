@@ -15,10 +15,12 @@ import com.google.gwt.user.client.ui.ScrollPanel;
 import com.google.gwt.user.client.ui.VerticalPanel;
 
 public class TreeView extends Composite implements TreeInterface {
+    private static final String LABEL_ROOMS = "Комнаты:";
+    private static final String NO_AVALIABLE_APPARATUS = "Нет свободных операторов!";
     private static final String EMPTY_STRING = " ";
-    private static final String ISBUSY_TEXT = "(busy: ";
-    private static final String ROOM_IS_EMPTY_ERROR = "Room is empty!";
-    private static final String ANSWER_BUTTON = "Answer";
+    private static final String ISBUSY_TEXT = "(занят: ";
+    private static final String ROOM_IS_EMPTY_ERROR = "Комната - пустая!";
+    private static final String ANSWER_BUTTON = "Ответить";
 
     private TreeViewHandler handler;
 
@@ -47,7 +49,13 @@ public class TreeView extends Composite implements TreeInterface {
         errorLabel = new Label();
         errorLabel.getElement().getStyle().setColor("red");
 
+        Label roomsHeader = new Label(LABEL_ROOMS);
+        roomsHeader.getElement().getStyle().setFontWeight(FontWeight.BOLD);
+        roomsHeader.getElement().getStyle().setMarginTop(8, Unit.PX);
+        roomsHeader.getElement().getStyle().setMarginBottom(6, Unit.PX);
+
         mainPanel.add(answerButton);
+        mainPanel.add(roomsHeader);
         mainPanel.add(scrollPanel);
         mainPanel.add(errorLabel);
 
@@ -91,27 +99,36 @@ public class TreeView extends Composite implements TreeInterface {
                     appLabel.getElement().getStyle().setPaddingRight(4, Unit.PX);
                     appLabel.getElement().getStyle().setPaddingBottom(4, Unit.PX);
                     appLabel.getElement().getStyle().setPaddingLeft(15, Unit.PX);
-                    appLabel.getElement().getStyle().setCursor(Cursor.POINTER);
-                    appLabel.getElement().getStyle().setProperty("borderBottom", "1px solid #eeeeee");
+                    appLabel.getElement().getStyle()
+                            .setProperty("borderBottom", "1px solid #eeeeee");
 
-                    if (app.getExtensionNumber().equals(selectedExtensionNumber)) {
-                        appLabel.getElement().getStyle().setBackgroundColor("#b3d4fc");
-                        appLabel.getElement().getStyle().setFontWeight(FontWeight.BOLD);
-                    }
+                    if (app.isBusy()) {
+                        appLabel.getElement().getStyle().setColor("#666666");
+                        appLabel.getElement().getStyle().setBackgroundColor("#f2f2f2");
+                        appLabel.getElement().getStyle().setCursor(Cursor.DEFAULT);
 
-                    appLabel.addClickHandler(new ClickHandler() {
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            if (handler != null) {
-                                handler.onApparatusSelected(app.getExtensionNumber());
-                            }
+                    } else {
+                        appLabel.getElement().getStyle().setCursor(Cursor.POINTER);
+
+                        if (app.getExtensionNumber().equals(selectedExtensionNumber)) {
+                            appLabel.getElement().getStyle().setBackgroundColor("#b3d4fc");
+                            appLabel.getElement().getStyle().setFontWeight(FontWeight.BOLD);
                         }
-                    });
+
+                        appLabel.addClickHandler(new ClickHandler() {
+                            @Override
+                            public void onClick(ClickEvent event) {
+                                if (handler != null) {
+                                    handler.onApparatusSelected(app.getExtensionNumber());
+                                }
+                            }
+                        });
+                    }
 
                     treePanel.add(appLabel);
                 }
             } else {
-                Label emptyLabel = new Label("No operators available!");
+                Label emptyLabel = new Label(NO_AVALIABLE_APPARATUS);
                 emptyLabel.getElement().getStyle().setPaddingLeft(15, Unit.PX);
                 emptyLabel.getElement().getStyle().setColor("#888888");
                 treePanel.add(emptyLabel);

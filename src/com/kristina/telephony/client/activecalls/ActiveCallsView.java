@@ -15,8 +15,8 @@ import com.google.gwt.user.client.ui.VerticalPanel;
 
 public class ActiveCallsView extends Composite implements ActiveCallsInterface {
     private static final String EMPTY_STRING = " ";
-    private static final String NO_ACTIVE_CALLS_ERROR = "No active calls!!!";
-    private static final String END_CALL_BUTTON = "End";
+    private static final String NO_ACTIVE_CALLS_ERROR = "Нет активных звонков!";
+    private static final String END_CALL_BUTTON = "Окончить";
     
     private ActiveCallsViewHandler handler;
     
@@ -35,6 +35,7 @@ public class ActiveCallsView extends Composite implements ActiveCallsInterface {
         errorLabel.getElement().getStyle().setColor("red");
 
         endButton = new Button(END_CALL_BUTTON);
+        endButton.setEnabled(false);
         endButton.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
@@ -55,9 +56,13 @@ public class ActiveCallsView extends Composite implements ActiveCallsInterface {
     public void showActiveCalls(List<ActiveCallsViewData> calls, Long selectedExtensionNumber) {
         callsPanel.clear();
         errorLabel.setText(EMPTY_STRING);
+        endButton.setEnabled(false);
 
         if (calls == null || calls.isEmpty()) {
-            callsPanel.add(new Label(NO_ACTIVE_CALLS_ERROR));
+            Label emptyLabel = new Label(NO_ACTIVE_CALLS_ERROR);
+            emptyLabel.getElement().getStyle().setPaddingLeft(15, Unit.PX);
+            emptyLabel.getElement().getStyle().setColor("#888888");
+            callsPanel.add(emptyLabel);
             return;
         }
 
@@ -72,6 +77,7 @@ public class ActiveCallsView extends Composite implements ActiveCallsInterface {
             if (data.getExtensionNumber().equals(selectedExtensionNumber)) {
                 callLabel.getElement().getStyle().setBackgroundColor("#b3d4fc");
                 callLabel.getElement().getStyle().setFontWeight(FontWeight.BOLD);
+                endButton.setEnabled(true);
             }
 
             callLabel.addClickHandler(new ClickHandler() {

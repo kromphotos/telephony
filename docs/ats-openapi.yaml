@@ -17,15 +17,19 @@ paths:
           application/json:
             schema:
               type: object
+              required: [phoneNumber]
               properties: 
                 phoneNumber:
                   type: string
+                  minLength: 1
                   example: "8-909-589-45-82"
       responses:
         '200':
           description: Звонок успешно начат
         '400':
-          description: Звонок уже в очереди
+          description: Некорректный запрос или звонок с этим номером уже есть в очереди
+        '502':
+          description: АТС не смогла связаться с сервером Телефонии
 
   /calls/{phoneNumber}:
     delete:
@@ -42,7 +46,9 @@ paths:
         '200':
           description: Звонок успешно отменен
         '400':
-          description: Звонок не найден в очереди
+          description: Некорректный номер или звонок с этим номером не найден в очереди
+        '502':
+          description: АТС не смогла связаться с сервером Телефонии
 
   /history:
     get:
@@ -57,6 +63,7 @@ paths:
                 type: array
                 items:
                   type: object
+                  required: [type, phoneNumber, time]
                   properties:
                     type:
                       type: string

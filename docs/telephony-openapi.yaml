@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: API для приема команд от микросервиса АТС
 servers:
-  - url: http://localhost:8080/app
+    - url: http://localhost:8888
 
 paths:
   /api/calls:
@@ -17,15 +17,17 @@ paths:
           application/json:
             schema:
               type: object
+              required: [phoneNumber]
               properties:
                 phoneNumber:
                   type: string
+                  minLength: 1
                   example: "8-909-123-45-67"
       responses:
         '200':
           description: Звонок добавлен
         '400':
-          description: Звонок уже есть в очереди
+          description: Некорректный запрос или звонок с этим номером уже есть в очереди
 
   /api/calls/{phoneNumber}:
     delete:
@@ -42,7 +44,7 @@ paths:
         '200':
           description: Звонок удален
         '400':
-          description: Звонок не найден
+          description: Некорректный номер или звонок с этим номером не найден в очереди
         
 
 

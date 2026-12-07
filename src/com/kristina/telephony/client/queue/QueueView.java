@@ -14,7 +14,7 @@ import com.google.gwt.user.client.ui.VerticalPanel;
 
 public class QueueView extends Composite implements QueueInterface {
     private static final String EMPTY_STRING = "";
-    private static final String QUEUE_IS_EMPTY_ERROR = "Queue is empty!";
+    private static final String QUEUE_IS_EMPTY_ERROR = "Очередь пустая!";
 
     private QueueViewHandler handler;
 
@@ -31,6 +31,11 @@ public class QueueView extends Composite implements QueueInterface {
         errorLabel = new Label();
         errorLabel.getElement().getStyle().setColor("red");
 
+        Label queueHeader = new Label("Очередь звонков:");
+        queueHeader.getElement().getStyle().setFontWeight(FontWeight.BOLD);
+        queueHeader.getElement().getStyle().setMarginBottom(6, Unit.PX);
+
+        mainPanel.add(queueHeader);
         mainPanel.add(scrollPanel);
         mainPanel.add(errorLabel);
 
@@ -43,7 +48,10 @@ public class QueueView extends Composite implements QueueInterface {
         errorLabel.setText(EMPTY_STRING);
 
         if (queue == null || queue.isEmpty()) {
-            queuePanel.add(new Label(QUEUE_IS_EMPTY_ERROR));
+            Label emptyLabel = new Label(QUEUE_IS_EMPTY_ERROR);
+            emptyLabel.getElement().getStyle().setPaddingLeft(15, Unit.PX);
+            emptyLabel.getElement().getStyle().setColor("#888888");
+            queuePanel.add(emptyLabel);
             return;
         }
 
@@ -81,5 +89,4 @@ public class QueueView extends Composite implements QueueInterface {
     public void setHandler(QueueViewHandler handler) {
         this.handler = handler;
     }
-
 }

@@ -105,7 +105,7 @@ public class TelephonyServiceImpl implements TelephonyService {
         try {
             return callService.getActiveCalls();
         } catch (TelephonyException e) {
-            throw new TelephonyException("Active calls not found!");
+            throw new TelephonyException("Error getting active calls!");
         }
     }
 
@@ -145,16 +145,13 @@ public class TelephonyServiceImpl implements TelephonyService {
         }
 
         for (Apparatus app : apparatus) {
-            if (callService.getPhoneNumberByExtension(app.getExtensionNumber()) != null) {
-                app.setPhoneNumber(callService.getPhoneNumberByExtension(app.getExtensionNumber()));
-                app.setBusy(true);
-            } else {
-                app.setPhoneNumber(null);
-                app.setBusy(false);
-            }
-        }
+            String phoneNumber =
+                    callService.getPhoneNumberByExtension(app.getExtensionNumber());
 
+            app.setPhoneNumber(phoneNumber);
+            app.setBusy(phoneNumber != null);
+        }
+        
         return apparatus;
     }
-
 }

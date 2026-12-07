@@ -21,11 +21,11 @@ public class CallService {
 
     private final EventPublisher eventPublisher = new EventPublisher();
     //входящие звонки(ключом является номер телефона)
-    private final Map<String, IncomingCall> incomingCalls = new ConcurrentHashMap();
+    private final Map<String, IncomingCall> incomingCalls = new ConcurrentHashMap<>();
     //активные разговоры(ключом явл добавочный номер оператора)
-    private final Map<Long, ActiveCall> activeCalls = new ConcurrentHashMap();
+    private final Map<Long, ActiveCall> activeCalls = new ConcurrentHashMap<>();
     //занятые аппараты(ключом явл добавочный номер оператора. значение - номер телефона)
-    private final Map<Long, String> busyApparatus = new ConcurrentHashMap();
+    private final Map<Long, String> busyApparatus = new ConcurrentHashMap<>();
 
     private static final CallService INSTANCE = new CallService();
 
@@ -37,7 +37,7 @@ public class CallService {
     }
 
     //1 запрос от АТС - добавление входящего звонка
-    public void addIncomingCall(String phoneNumber) throws TelephonyException {
+    public synchronized void addIncomingCall(String phoneNumber) throws TelephonyException {
         if (incomingCalls.containsKey(phoneNumber)) {
             throw new TelephonyException("Call is already in queue!");
         }
@@ -54,7 +54,7 @@ public class CallService {
 
     //2 запрос от АТС - удалить звонок из очереди
     //когда пользователь передумал звонить и сбросил(оператор еще не ответил)
-    public void cancelIncomingCall(String phoneNumber) throws TelephonyException {
+    public synchronized void cancelIncomingCall(String phoneNumber) throws TelephonyException {
         IncomingCall removedCall = incomingCalls.remove(phoneNumber);
 
         if (removedCall == null) {
@@ -63,7 +63,7 @@ public class CallService {
 
         //публикация события cancelled
         try {
-            eventPublisher.publishCancelled(phoneNumber,  new Date());
+            eventPublisher.publishCancelled(phoneNumber, new Date());
         } catch (IOException e) {
             LOGGER.warning("Error publishing CANCELLED event: " + e.getMessage());
         }
@@ -79,7 +79,7 @@ public class CallService {
 
     //4 запрос - ответить на звонок 
     //параметры (внутренний номер + входящий номер)
-    public void answerCall(Long extensionNumber, String phoneNumber, Apparatus apparatus) throws TelephonyException {
+    public synchronized void answerCall(Long extensionNumber, String phoneNumber, Apparatus apparatus) throws TelephonyException {
         if (busyApparatus.containsKey(extensionNumber)) {
             throw new TelephonyException("Apparatus is busy");
         }
@@ -111,20 +111,22 @@ public class CallService {
 
     //5 запрос - завершить звонок
     //параметр - внутренний номер
-    public void endCall(Long extensionNumber) throws TelephonyException {
-        ActiveCall activeCall = activeCalls.remove(extensionNumber);
+    public synchronized void endCall(Long extensionNumber) throws TelephonyException {
+        ActiveCall activeCall = activeCalls.get(extensionNumber);
+
         if (activeCall == null) {
-            throw new TelephonyException("No active calls!");
+            throw new TelephonyException("Apparatus is free!");
         }
+
+        String phoneNumber = activeCall.getPhoneNumber();
+        String operatorName = activeCall.getOperatorName();
+        Date endedAt = new Date();
+
+        activeCalls.remove(extensionNumber);
         busyApparatus.remove(extensionNumber);
-        
+
         try {
-            eventPublisher.publishEnded(
-                    activeCall.getPhoneNumber(),
-                    activeCall.getExtensionNumber(),
-                    activeCall.getOperatorName(),
-                    new Date()
-            );
+            eventPublisher.publishEnded(phoneNumber, extensionNumber, operatorName, endedAt);
         } catch (IOException e) {
             LOGGER.warning("Error publishing ENDED event: " + e.getMessage());
         }

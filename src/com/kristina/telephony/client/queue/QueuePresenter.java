@@ -17,7 +17,7 @@ import com.kristina.telephony.client.queue.QueueInterface.QueueViewHandler;
 import com.kristina.telephony.shared.TelephonyException;
 
 public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHandler, RefreshEventHandler {
-    private static final String ERROR_UNKNOWN = "An unknown error occurred";
+    private static final String ERROR_UNKNOWN = "Произошла неизвестная ошибка!";
 
     private QueueInterface view;
     private PhoneSelectionHandler selectionHandler;
@@ -36,11 +36,11 @@ public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHan
         view.setHandler(new QueueViewHandler() {
             @Override
             public void onPhoneSelected(String phoneNumber) {
-                selectedPhone = phoneNumber;
+                selectedPhone = phoneNumber.equals(selectedPhone) ? null : phoneNumber;
                 convertToData();
 
                 if (QueuePresenter.this.selectionHandler != null) {
-                    QueuePresenter.this.selectionHandler.onPhoneSelected(phoneNumber);
+                    QueuePresenter.this.selectionHandler.onPhoneSelected(selectedPhone);
                 }
             }
         });

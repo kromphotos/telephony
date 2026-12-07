@@ -38,10 +38,12 @@ public class CallHttpServlet extends HttpServlet {
 
             String phoneNumber = callRequest.getPhoneNumber();
             
-            if (phoneNumber == null || phoneNumber.isEmpty()) {
+            if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 return;
             }
+            
+            phoneNumber = phoneNumber.trim();
 
             callService.addIncomingCall(phoneNumber);
             response.setStatus(HttpServletResponse.SC_OK);
