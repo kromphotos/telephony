@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>АТС</title>
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <h1>АТС</h1>
+
+    <form id="call-form">
+        <label for="phone-number">Номер телефона</label>
+        <input id="phone-number" type="tel">
+        <button id="start-call" type="submit">Позвонить</button>
+        <button id="cancel-call" type="button">Отменить</button>
+    </form>
+
+    <p id="call-status" role="status"></p>
+
+    <section>
+        <h2>История звонков</h2>
+
+        <p id="history-status" role="status">Загружаем историю…</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Событие</th>
+                    <th scope="col">Данные</th>
+                </tr>
+            </thead>
+            <tbody id="history-rows"></tbody>
+        </table>
+    </section>
+</body>
+</html>
