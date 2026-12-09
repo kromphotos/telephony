@@ -65,9 +65,9 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         loadRooms();//загрузка комнат при старте
     }
 
-    public void go(FlowPanel container) {
-        container.add((com.google.gwt.user.client.ui.Widget) view);
-        container.add(queueView);
+    public void go(FlowPanel roomsColumn, FlowPanel callsColumn) {
+        roomsColumn.add((com.google.gwt.user.client.ui.Widget) view);
+        callsColumn.add(queueView);
     }
 
     private void loadRooms() {

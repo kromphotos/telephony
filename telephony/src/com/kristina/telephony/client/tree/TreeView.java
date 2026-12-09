@@ -10,6 +10,7 @@ import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
 import com.google.gwt.user.client.ui.Button;
 import com.google.gwt.user.client.ui.Composite;
+import com.google.gwt.user.client.ui.FlowPanel;
 import com.google.gwt.user.client.ui.Label;
 import com.google.gwt.user.client.ui.ScrollPanel;
 import com.google.gwt.user.client.ui.VerticalPanel;
@@ -30,6 +31,7 @@ public class TreeView extends Composite implements TreeInterface {
 
     public TreeView() {
         VerticalPanel mainPanel = new VerticalPanel();
+        mainPanel.setWidth("100%");
 
         answerButton = new Button(ANSWER_BUTTON);
         answerButton.setEnabled(false);
@@ -44,21 +46,39 @@ public class TreeView extends Composite implements TreeInterface {
 
         treePanel = new VerticalPanel();
         ScrollPanel scrollPanel = new ScrollPanel(treePanel);
-        scrollPanel.setHeight("400px");
+        scrollPanel.setWidth("100%"); // Список занимает всю ширину блока комнат.
+        scrollPanel.setHeight("390px"); // Высота видимой области дерева.
+        scrollPanel.getElement().getStyle().setProperty("boxSizing", "border-box"); // Рамка и отступ входят в размер.
+        scrollPanel.getElement().getStyle().setProperty("border", "1px solid #8797a6"); // Рамка толщиной 1 px.
+        scrollPanel.getElement().getStyle().setPadding(6, Unit.PX); // Отступ от рамки до содержимого.
+        scrollPanel.getElement().getStyle().setBackgroundColor("#edf0f3"); // Светло-серый фон.
 
         errorLabel = new Label();
         errorLabel.getElement().getStyle().setColor("red");
 
         Label roomsHeader = new Label(LABEL_ROOMS);
         roomsHeader.getElement().getStyle().setFontWeight(FontWeight.BOLD);
-        roomsHeader.getElement().getStyle().setMarginTop(8, Unit.PX);
-        roomsHeader.getElement().getStyle().setMarginBottom(6, Unit.PX);
 
-        mainPanel.add(answerButton);
-        mainPanel.add(roomsHeader);
+        answerButton.getElement().getStyle().setProperty("background", "#c9e4f8");
+        answerButton.getElement().getStyle().setProperty("border", "1px solid #7ba4c4");
+        answerButton.getElement().getStyle().setProperty("borderRadius", "4px");
+
+        FlowPanel header = new FlowPanel();
+        // Ставим заголовок и кнопку в одну строку.
+        header.getElement().getStyle().setProperty("display", "flex");
+        // Выравниваем их по центру по высоте.
+        header.getElement().getStyle().setProperty("alignItems", "center");
+        // Разводим заголовок и кнопку к противоположным краям.
+        header.getElement().getStyle().setProperty("justifyContent", "space-between");
+        // Оставляем 6 px между этой строкой и рамкой списка.
+        header.getElement().getStyle().setMarginBottom(6, Unit.PX);
+
+        header.add(roomsHeader);
+        header.add(answerButton);
+
+        mainPanel.add(header);
         mainPanel.add(scrollPanel);
         mainPanel.add(errorLabel);
-
         initWidget(mainPanel);
     }
 

@@ -1,13 +1,11 @@
 package com.kristina.telephony.client;
 
 import com.google.gwt.core.client.EntryPoint;
-import com.google.gwt.dom.client.Style.FontWeight;
 import com.google.gwt.dom.client.Style.Unit;
 import com.google.gwt.user.client.Timer;
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.Window.ClosingEvent;
 import com.google.gwt.user.client.ui.FlowPanel;
-import com.google.gwt.user.client.ui.Label;
 import com.google.gwt.user.client.ui.RootPanel;
 import com.kristina.telephony.client.activecalls.ActiveCallsPresenter;
 import com.kristina.telephony.client.activecalls.ActiveCallsView;
@@ -17,7 +15,6 @@ import com.kristina.telephony.client.tree.TreePresenter;
 import com.kristina.telephony.client.tree.TreeView;
 
 public class TelephonyEntryPoint implements EntryPoint {
-    private static final String ACTIVE_CALLS_HEADER = "Текущие звонки:";
     private static final int REFRESH_INTERVAL_MS = 5000;
 
     public void onModuleLoad() {
@@ -28,20 +25,23 @@ public class TelephonyEntryPoint implements EntryPoint {
         new ActiveCallsPresenter(activeCallsView);
 
         FlowPanel mainPanel = new FlowPanel();
-
+        
         FlowPanel leftColumn = new FlowPanel();
-        leftColumn.setWidth("400px");
-        treePresenter.go(leftColumn);
-
         FlowPanel rightColumn = new FlowPanel();
-        rightColumn.setWidth("400px");
+        
+        mainPanel.getElement().getStyle().setProperty("display", "grid");
+        mainPanel.getElement().getStyle()
+        .setProperty("gridTemplateColumns", "220px minmax(0, 1fr)");
+        mainPanel.getElement().getStyle().setProperty("alignItems", "start");
+        mainPanel.getElement().getStyle().setProperty("gap", "24px");
+        mainPanel.getElement().getStyle().setProperty("maxWidth", "760px");
+        mainPanel.getElement().getStyle().setMargin(16, Unit.PX);
+        
+        rightColumn.getElement().getStyle().setProperty("display", "grid");
+        rightColumn.getElement().getStyle().setProperty("gap", "16px");
 
-        Label activeCallsHeader = new Label(ACTIVE_CALLS_HEADER);
+        treePresenter.go(leftColumn, rightColumn);
 
-        activeCallsHeader.getElement().getStyle().setFontWeight(FontWeight.BOLD);
-        activeCallsHeader.getElement().getStyle().setMarginBottom(6, Unit.PX);
-
-        rightColumn.add(activeCallsHeader);
         rightColumn.add(activeCallsView);
 
         mainPanel.add(leftColumn);

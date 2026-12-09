@@ -23,10 +23,16 @@ public class QueueView extends Composite implements QueueInterface {
 
     public QueueView() {
         VerticalPanel mainPanel = new VerticalPanel();
+        mainPanel.setWidth("100%");
 
         queuePanel = new VerticalPanel();
         ScrollPanel scrollPanel = new ScrollPanel(queuePanel);
-        scrollPanel.setHeight("300px");
+        scrollPanel.setWidth("100%");
+        scrollPanel.setHeight("165px");
+        scrollPanel.getElement().getStyle().setProperty("boxSizing", "border-box");
+        scrollPanel.getElement().getStyle().setProperty("border", "1px solid #8797a6");
+        scrollPanel.getElement().getStyle().setPadding(6, Unit.PX);
+        scrollPanel.getElement().getStyle().setBackgroundColor("#e0effa");
 
         errorLabel = new Label();
         errorLabel.getElement().getStyle().setColor("red");

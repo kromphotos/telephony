@@ -9,27 +9,35 @@ import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
 import com.google.gwt.user.client.ui.Button;
 import com.google.gwt.user.client.ui.Composite;
+import com.google.gwt.user.client.ui.FlowPanel;
 import com.google.gwt.user.client.ui.Label;
 import com.google.gwt.user.client.ui.ScrollPanel;
 import com.google.gwt.user.client.ui.VerticalPanel;
 
 public class ActiveCallsView extends Composite implements ActiveCallsInterface {
+    private static final String ACTIVE_CALLS_HEADER = "Текущие звонки:";
     private static final String EMPTY_STRING = " ";
     private static final String NO_ACTIVE_CALLS_ERROR = "Нет активных звонков!";
     private static final String END_CALL_BUTTON = "Окончить";
-    
+
     private ActiveCallsViewHandler handler;
-    
+
     private VerticalPanel callsPanel;
     private Label errorLabel;
     private Button endButton;
 
     public ActiveCallsView() {
         VerticalPanel mainPanel = new VerticalPanel();
+        mainPanel.setWidth("100%");
 
         callsPanel = new VerticalPanel();
         ScrollPanel scrollPanel = new ScrollPanel(callsPanel);
-        scrollPanel.setHeight("300px");
+        scrollPanel.setWidth("100%");
+        scrollPanel.setHeight("165px");
+        scrollPanel.getElement().getStyle().setProperty("boxSizing", "border-box");
+        scrollPanel.getElement().getStyle().setProperty("border", "1px solid #8797a6");
+        scrollPanel.getElement().getStyle().setPadding(6, Unit.PX);
+        scrollPanel.getElement().getStyle().setBackgroundColor("#edf0f3");
 
         errorLabel = new Label();
         errorLabel.getElement().getStyle().setColor("red");
@@ -45,10 +53,25 @@ public class ActiveCallsView extends Composite implements ActiveCallsInterface {
             }
         });
 
-        mainPanel.add(scrollPanel);
-        mainPanel.add(endButton);
-        mainPanel.add(errorLabel);
+        Label activeCallsHeader = new Label(ACTIVE_CALLS_HEADER);
+        activeCallsHeader.getElement().getStyle().setFontWeight(FontWeight.BOLD);
 
+        endButton.getElement().getStyle().setProperty("background", "#c9e4f8");
+        endButton.getElement().getStyle().setProperty("border", "1px solid #7ba4c4");
+        endButton.getElement().getStyle().setProperty("borderRadius", "4px");
+
+        FlowPanel header = new FlowPanel();
+        header.getElement().getStyle().setProperty("display", "flex");
+        header.getElement().getStyle().setProperty("alignItems", "center");
+        header.getElement().getStyle().setProperty("justifyContent", "space-between");
+        header.getElement().getStyle().setMarginBottom(6, Unit.PX);
+
+        header.add(activeCallsHeader);
+        header.add(endButton);
+
+        mainPanel.add(header);
+        mainPanel.add(scrollPanel);
+        mainPanel.add(errorLabel);
         initWidget(mainPanel);
     }
 
