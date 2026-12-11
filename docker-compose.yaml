@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: telephony
+      POSTGRES_USER: telephony
+      POSTGRES_PASSWORD: telephony_dev
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./telephony/sql/1-createtables.sql:/docker-entrypoint-initdb.d/1-createtables.sql:ro
+      - ./telephony/sql/2-constraints.sql:/docker-entrypoint-initdb.d/2-constraints.sql:ro
+      - ./telephony/sql/3-dataentry.sql:/docker-entrypoint-initdb.d/3-dataentry.sql:ro
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: telephony
+      RABBITMQ_DEFAULT_PASS: rabbitmq_dev
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  telephony:
+    build: ./telephony
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: telephony
+      RABBITMQ_PASSWORD: rabbitmq_dev
+    ports:
+      - "8888:8080"
+    depends_on:
+      db:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+
+  ats:
+    build: ./ats
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: telephony
+      SPRING_RABBITMQ_PASSWORD: rabbitmq_dev
+      TELEPHONY_BASE_URL: http://telephony:8080
+    ports:
+      - "8081:8081"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

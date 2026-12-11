@@ -34,14 +34,14 @@ public class RabbitMQConfig {
         ConnectionFactory factory = new ConnectionFactory();
         
         // Адрес RabbitMQ
-        factory.setHost(FACTORY_HOST);
+        factory.setHost(System.getenv().getOrDefault("RABBITMQ_HOST", FACTORY_HOST));
 
         // Порт RabbitMQ
         factory.setPort(5672);
 
         // Данные для авторизации
-        factory.setUsername(FACTORY_USERNAME);
-        factory.setPassword(FACTORY_PASSWORD);
+        factory.setUsername(System.getenv().getOrDefault("RABBITMQ_USERNAME", FACTORY_USERNAME));
+        factory.setPassword(System.getenv().getOrDefault("RABBITMQ_PASSWORD", FACTORY_PASSWORD));
         
         connection = factory.newConnection();
         

@@ -29,5 +29,6 @@ target/
 /logs
 /bin
 *.properties
+!/resource/db-docker.properties
 /war
 /test-classes/
