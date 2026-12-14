@@ -28,9 +28,10 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
     private TreeInterface view;
     private QueueView queueView;
 
-    private List<Room> currentRooms = new ArrayList<>();
+    //private List<Room> currentRooms = new ArrayList<>();
     private Map<Long, List<TreeViewData>> roomsMap = new LinkedHashMap<>();
     private Map<Long, String> roomNamesMap = new LinkedHashMap<>();
+    private long roomsLoadVersion;
 
     //то что нажато и то что мы будем проверять при нажатии на кнопку позвонить
     private Long selectedExtensionNumber;
@@ -71,73 +72,99 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
     }
 
     private void loadRooms() {
+        final long loadVersion = ++roomsLoadVersion;
+
         AppGwtService.get().getRooms(new AsyncCallback<List<Room>>() {
             @Override
             public void onSuccess(List<Room> rooms) {
-                currentRooms = rooms;
-                loadApparatuses();//после загрузки комнаты грузим аппараты для каждой
+                if (loadVersion != roomsLoadVersion) {
+                    return;
+                }
+
+                loadApparatuses(rooms, loadVersion);
             }
 
             @Override
             public void onFailure(Throwable e) {
-                if (e instanceof TelephonyException) {
-                    view.showError(e.getMessage());
+                if (loadVersion != roomsLoadVersion) {
+                    return;
                 } else {
-                    Window.alert(ERROR_UNKNOWN);
-                }
-            }
-        });
-    }
-
-    private void loadApparatuses() {
-        roomsMap.clear();//очистка всех пар
-        roomNamesMap.clear();
-
-        if (currentRooms == null || currentRooms.isEmpty()) {
-            selectedExtensionNumber = null;
-            renderTree();
-            updateAnswerButtonState();
-            return;
-        }
-
-        final int totalRooms = currentRooms.size();
-        final int[] loadedCount = { 0 };//массив из 1 элемента чтобы работать с анонимными классами и иметь возможность менять переменную
-
-        for (final Room room : currentRooms) {
-            roomNamesMap.put(room.getId(), room.getName());
-            roomsMap.put(room.getId(), new ArrayList<TreeViewData>());
-
-            AppGwtService.get().getApparatusInRoom(room.getId(), new AsyncCallback<List<Apparatus>>() {
-                @Override
-                public void onSuccess(List<Apparatus> apparatuses) {
-                    List<TreeViewData> treeDataList = new ArrayList<>();
-                    for (Apparatus app : apparatuses) {
-                        treeDataList.add(new TreeViewData(
-                                app.getExtensionNumber(),
-                                app.getOperatorName(),
-                                app.isBusy(),
-                                app.getPhoneNumber()));
-                    }
-                    roomsMap.put(room.getId(), treeDataList);
-
-                    loadedCount[0]++;
-                    if (loadedCount[0] == totalRooms) {
-                        clearUnavailableApparatusSelection();
-                        renderTree();
-                        updateAnswerButtonState();
-                    }
-                }
-
-                @Override
-                public void onFailure(Throwable e) {
                     if (e instanceof TelephonyException) {
                         view.showError(e.getMessage());
                     } else {
                         Window.alert(ERROR_UNKNOWN);
                     }
                 }
-            });
+            }
+        });
+    }
+
+    private void loadApparatuses(List<Room> rooms, final long loadVersion) {
+        final Map<Long, List<TreeViewData>> loadedRooms = new LinkedHashMap<>();
+        final Map<Long, String> loadedRoomNames = new LinkedHashMap<>();
+
+        if (rooms == null || rooms.isEmpty()) {
+            applyLoadedTree(loadedRooms, loadedRoomNames);
+            return;
         }
+
+        final int totalRooms = rooms.size();
+        final int[] loadedCount = { 0 };
+
+        for (final Room room : rooms) {
+            loadedRoomNames.put(room.getId(), room.getName());
+            loadedRooms.put(room.getId(), new ArrayList<TreeViewData>());
+
+            AppGwtService.get().getApparatusInRoom(
+                    room.getId(),
+                    new AsyncCallback<List<Apparatus>>() {
+                        @Override
+                        public void onSuccess(List<Apparatus> apparatuses) {
+                            if (loadVersion != roomsLoadVersion) {
+                                return;
+                            }
+
+                            List<TreeViewData> treeDataList = new ArrayList<>();
+                            for (Apparatus app : apparatuses) {
+                                treeDataList.add(new TreeViewData(
+                                        app.getExtensionNumber(),
+                                        app.getOperatorName(),
+                                        app.isBusy(),
+                                        app.getPhoneNumber()));
+                            }
+
+                            loadedRooms.put(room.getId(), treeDataList);
+                            loadedCount[0]++;
+
+                            if (loadedCount[0] == totalRooms) {
+                                applyLoadedTree(loadedRooms, loadedRoomNames);
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(Throwable e) {
+                            if (loadVersion != roomsLoadVersion) {
+                                return;
+                            } else {
+                                if (e instanceof TelephonyException) {
+                                    view.showError(e.getMessage());
+                                } else {
+                                    Window.alert(ERROR_UNKNOWN);
+                                }
+                            }
+                        }
+                    });
+        }
+    }
+
+    private void applyLoadedTree(Map<Long, List<TreeViewData>> loadedRooms,
+            Map<Long, String> loadedRoomNames) {
+        roomsMap = loadedRooms;
+        roomNamesMap = loadedRoomNames;
+
+        clearUnavailableApparatusSelection();
+        renderTree();
+        updateAnswerButtonState();
     }
 
     private void clearUnavailableApparatusSelection() {

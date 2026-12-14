@@ -5,10 +5,10 @@ import java.util.List;
 import com.kristina.telephony.server.mapper.ApparatusMapper;
 import com.kristina.telephony.shared.Apparatus;
 
-public class ApparatusDaoImp implements ApparatusDao {
+public class ApparatusDaoImpl implements ApparatusDao {
     private ApparatusMapper mapper;
 
-    public ApparatusDaoImp(ApparatusMapper mapper) {
+    public ApparatusDaoImpl(ApparatusMapper mapper) {
         this.mapper = mapper;
     }
     

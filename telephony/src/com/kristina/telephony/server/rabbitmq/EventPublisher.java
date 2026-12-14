@@ -77,13 +77,13 @@ public class EventPublisher {
         publish(event);
     }
 
-    public void publishEnded(String phoneNumber, Long extensionNumber, String operatorName, Date startedAt) throws IOException {
+    public void publishEnded(String phoneNumber, Long extensionNumber, String operatorName, Date endedAt) throws IOException {
         EventMessage event = new EventMessage(
                 EventType.ENDED,
                 phoneNumber,
                 extensionNumber,
                 operatorName,
-                formatTime(startedAt));
+                formatTime(endedAt));
         publish(event);
     }
 }

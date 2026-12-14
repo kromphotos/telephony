@@ -23,8 +23,9 @@ public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHan
     private PhoneSelectionHandler selectionHandler;
 
     private List<String> currentQueue = new ArrayList<>();
+    private long queueLoadVersion;
     private String selectedPhone;
-    
+
     public interface PhoneSelectionHandler {
         void onPhoneSelected(String phoneNumber);
     }
@@ -53,14 +54,18 @@ public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHan
     }
 
     public void loadQueue() {
+        final long loadVersion = ++queueLoadVersion;
         AppGwtService.get().getQueue(new AsyncCallback<List<String>>() {
             @Override
             public void onSuccess(List<String> queue) {
+                if (loadVersion != queueLoadVersion) {
+                    return;
+                }
                 currentQueue = queue;
                 //если выбранного звонка больше нет в очереди то сбрасываем выбор
                 if (selectedPhone != null && !queue.contains(selectedPhone)) {
                     selectedPhone = null;
-                    
+
                     if (selectionHandler != null) {
                         selectionHandler.onPhoneSelected(null);
                     }
@@ -70,10 +75,14 @@ public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHan
 
             @Override
             public void onFailure(Throwable e) {
-                if (e instanceof TelephonyException) {
-                    view.showError(e.getMessage());
+                if (loadVersion != queueLoadVersion) {
+                    return;
                 } else {
-                    Window.alert(ERROR_UNKNOWN);
+                    if (e instanceof TelephonyException) {
+                        view.showError(e.getMessage());
+                    } else {
+                        Window.alert(ERROR_UNKNOWN);
+                    }
                 }
             }
         });
@@ -86,17 +95,17 @@ public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHan
         }
         view.showQueue(viewData, selectedPhone);
     }
-    
+
     @Override
     public void onCallEnded(CallEndedEvent event) {
         loadQueue();
     }
-    
+
     @Override
     public void onCallAnswered(AnswerCallEvent event) {
         loadQueue();
     }
-    
+
     @Override
     public void onRefresh(RefreshEvent event) {
         loadQueue();

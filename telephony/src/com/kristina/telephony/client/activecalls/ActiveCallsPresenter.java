@@ -24,6 +24,7 @@ public class ActiveCallsPresenter implements AnswerCallEventHandler, RefreshEven
 
     private Long selectedExtension;
     private List<ActiveCall> currentCalls = new ArrayList<>();
+    private long activeCallsLoadVersion;
 
     public ActiveCallsPresenter(final ActiveCallsInterface view) {
         this.view = view;
@@ -71,9 +72,13 @@ public class ActiveCallsPresenter implements AnswerCallEventHandler, RefreshEven
     }
 
     public void loadActiveCalls() {
+        final long loadVersion = ++activeCallsLoadVersion;
         AppGwtService.get().getActiveCalls(new AsyncCallback<List<ActiveCall>>() {
             @Override
             public void onSuccess(List<ActiveCall> calls) {
+                if (loadVersion != activeCallsLoadVersion) {
+                    return;
+                }
                 currentCalls = calls;
 
                 if (selectedExtension != null) {
@@ -93,10 +98,14 @@ public class ActiveCallsPresenter implements AnswerCallEventHandler, RefreshEven
 
             @Override
             public void onFailure(Throwable e) {
-                if (e instanceof TelephonyException) {
-                    view.showError(e.getMessage());
+                if (loadVersion != activeCallsLoadVersion) {
+                    return;
                 } else {
-                    Window.alert(ERROR_UNKNOWN);
+                    if (e instanceof TelephonyException) {
+                        view.showError(e.getMessage());
+                    } else {
+                        Window.alert(ERROR_UNKNOWN);
+                    }
                 }
             }
         });

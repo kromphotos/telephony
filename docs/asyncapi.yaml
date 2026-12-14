@@ -1,14 +1,25 @@
 asyncapi: '2.6.0'
 
 info:
-  title: Call events for ATS
+  title: События звонков между Телефонией и АТС
   version: '1.0.0'
-  description: События звонков, которые АТС получает от Телефонии через RabbitMQ.
+  description: >
+    Файл описывает обмен со стороны участников RabbitMQ.
+    Телефония публикует события звонков, а АТС подписывается на очередь событий.
 
 defaultContentType: application/json
 
+servers:
+  rabbitmq:
+    url: rabbitmq:5672
+    protocol: amqp
+    description: RabbitMQ во внутренней сети Docker Compose.
+
 channels:
   call.event:
+    description: >
+      Телефония публикует события в обменник telephony.events
+      с ключом маршрутизации call.event.
     bindings:
       amqp:
         is: routingKey
@@ -18,11 +29,17 @@ channels:
           durable: true
           autoDelete: false
         bindingVersion: '0.3.0'
+    publish:
+      operationId: publishCallEvent
+      summary: Телефония публикует событие звонка
+      message:
+        $ref: '#/components/messages/CallEvent'
 
   ats.events:
     description: >
-      При подключении АТС объявляет обменник telephony.events,
-      очередь ats.events и привязывает её к обменнику с ключом call.event.
+      Очередь ats.events привязана к обменнику telephony.events
+      с ключом call.event. RabbitMQ направляет в неё события с этим ключом.
+      АТС читает события из очереди и добавляет их в историю.
     bindings:
       amqp:
         is: queue
@@ -32,38 +49,76 @@ channels:
           exclusive: false
           autoDelete: false
         bindingVersion: '0.3.0'
-    publish:
-      summary: АТС получает событие звонка из очереди ats.events
+    subscribe:
+      operationId: subscribeToCallEvents
+      summary: АТС подписывается на события звонков
       message:
-        name: CallEvent
-        payload:
-          oneOf:
-            - type: object
-              additionalProperties: false
-              required: [type, phoneNumber, time]
-              properties:
-                type:
-                  type: string
-                  enum: [INCOMING, CANCELLED]
-                phoneNumber:
-                  type: string
-                time:
-                  type: string
-                  format: date-time
+        $ref: '#/components/messages/CallEvent'
 
-            - type: object
-              additionalProperties: false
-              required: [type, phoneNumber, time, extensionNumber, operatorName]
-              properties:
-                type:
-                  type: string
-                  enum: [ANSWERED, ENDED]
-                phoneNumber:
-                  type: string
-                time:
-                  type: string
-                  format: date-time
-                extensionNumber:
-                  type: integer
-                operatorName:
-                  type: string
+components:
+  messages:
+    CallEvent:
+      name: CallEvent
+      title: Событие звонка
+      payload:
+        oneOf:
+          - $ref: '#/components/schemas/IncomingCallEvent'
+          - $ref: '#/components/schemas/CancelledCallEvent'
+          - $ref: '#/components/schemas/AnsweredCallEvent'
+          - $ref: '#/components/schemas/EndedCallEvent'
+
+  schemas:
+    CallEventBase:
+      type: object
+      required: [type, phoneNumber, time]
+      properties:
+        type:
+          type: string
+        phoneNumber:
+          type: string
+          example: '8-909-589-45-82'
+        time:
+          type: string
+          format: date-time
+          example: '2026-10-05T08:30:00Z'
+
+    IncomingCallEvent:
+      allOf:
+        - $ref: '#/components/schemas/CallEventBase'
+        - properties:
+            type:
+              enum: [INCOMING]
+
+    CancelledCallEvent:
+      allOf:
+        - $ref: '#/components/schemas/CallEventBase'
+        - properties:
+            type:
+              enum: [CANCELLED]
+
+    AnsweredCallEvent:
+      allOf:
+        - $ref: '#/components/schemas/CallEventBase'
+        - $ref: '#/components/schemas/OperatorDetails'
+        - properties:
+            type:
+              enum: [ANSWERED]
+
+    EndedCallEvent:
+      allOf:
+        - $ref: '#/components/schemas/CallEventBase'
+        - $ref: '#/components/schemas/OperatorDetails'
+        - properties:
+            type:
+              enum: [ENDED]
+
+    OperatorDetails:
+      type: object
+      required: [extensionNumber, operatorName]
+      properties:
+        extensionNumber:
+          type: integer
+          example: 113
+        operatorName:
+          type: string
+          example: 'Вася'

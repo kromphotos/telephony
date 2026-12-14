@@ -5,10 +5,10 @@ import java.util.List;
 import com.kristina.telephony.server.mapper.RoomMapper;
 import com.kristina.telephony.shared.Room;
 
-public class RoomDaoImp implements RoomDao {
+public class RoomDaoImpl implements RoomDao {
     private RoomMapper mapper;
 
-    public RoomDaoImp(RoomMapper mapper) {
+    public RoomDaoImpl(RoomMapper mapper) {
         this.mapper = mapper;
     }
     

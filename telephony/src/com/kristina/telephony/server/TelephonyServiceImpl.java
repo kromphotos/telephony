@@ -10,9 +10,9 @@ import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 
 import com.kristina.telephony.server.dao.ApparatusDao;
-import com.kristina.telephony.server.dao.ApparatusDaoImp;
+import com.kristina.telephony.server.dao.ApparatusDaoImpl;
 import com.kristina.telephony.server.dao.RoomDao;
-import com.kristina.telephony.server.dao.RoomDaoImp;
+import com.kristina.telephony.server.dao.RoomDaoImpl;
 import com.kristina.telephony.server.mapper.ApparatusMapper;
 import com.kristina.telephony.server.mapper.RoomMapper;
 import com.kristina.telephony.shared.ActiveCall;
@@ -39,12 +39,12 @@ public class TelephonyServiceImpl implements TelephonyService {
 
     private ApparatusDao getApparatusDao(SqlSession session) {
         ApparatusMapper mapper = session.getMapper(ApparatusMapper.class);
-        return new ApparatusDaoImp(mapper);
+        return new ApparatusDaoImpl(mapper);
     }
 
     private RoomDao getRoomDao(SqlSession session) {
         RoomMapper mapper = session.getMapper(RoomMapper.class);
-        return new RoomDaoImp(mapper);
+        return new RoomDaoImpl(mapper);
     }
 
     //операция 3 - посмотреть очередь 
