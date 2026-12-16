@@ -21,7 +21,6 @@ public class CallHttpServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        //считывание запроса
         StringBuilder body = new StringBuilder();
         String line;
         BufferedReader reader = request.getReader();
@@ -65,7 +64,7 @@ public class CallHttpServlet extends HttpServlet {
             return;
         }
 
-        String phoneNumber = pathInfo.substring(1);//чтобы без слэша было
+        String phoneNumber = pathInfo.substring(1);
 
         try {
             callService.cancelIncomingCall(phoneNumber);

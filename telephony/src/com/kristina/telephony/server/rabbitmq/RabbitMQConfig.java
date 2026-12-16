@@ -18,8 +18,6 @@ public class RabbitMQConfig {
     
     private static final Logger LOGGER = Logger.getLogger(RabbitMQConfig.class.getName());
     
-    // Подключение к RabbitMQ
-    //все запросы используют одно соединение
     private static Connection connection;
     
     private RabbitMQConfig() {
@@ -30,24 +28,19 @@ public class RabbitMQConfig {
         if (connection != null && connection.isOpen()) {
             return;
         }
-        //соединение между телефонией и RabbitMQ
+
         ConnectionFactory factory = new ConnectionFactory();
         
-        // Адрес RabbitMQ
         factory.setHost(System.getenv().getOrDefault("RABBITMQ_HOST", FACTORY_HOST));
 
-        // Порт RabbitMQ
         factory.setPort(5672);
 
-        // Данные для авторизации
         factory.setUsername(System.getenv().getOrDefault("RABBITMQ_USERNAME", FACTORY_USERNAME));
         factory.setPassword(System.getenv().getOrDefault("RABBITMQ_PASSWORD", FACTORY_PASSWORD));
         
         connection = factory.newConnection();
         
-        // Создаём временный канал для настройки Exchange
         try (Channel channel = connection.createChannel()) {
-            //объявление exchange
             channel.exchangeDeclare(EXCHANGE_NAME,
                     BuiltinExchangeType.DIRECT,
                     true);
@@ -57,7 +50,6 @@ public class RabbitMQConfig {
         }
     }
     
-    //получение соединения
     public static synchronized Connection getConnection() {
         if (connection == null || !connection.isOpen()) {
             throw new IllegalStateException("RabbitMQ connection is not available!");
@@ -65,7 +57,6 @@ public class RabbitMQConfig {
         return connection;
     }
     
-    //закрытие соединения
     public static synchronized void close() {
         try {
             if (connection != null && connection.isOpen()) {

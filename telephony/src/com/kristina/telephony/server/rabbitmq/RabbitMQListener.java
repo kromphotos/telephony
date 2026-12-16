@@ -10,7 +10,6 @@ import javax.servlet.ServletContextListener;
 public class RabbitMQListener implements ServletContextListener {
     private static final Logger LOGGER = Logger.getLogger(RabbitMQListener.class.getName());
 
-    // Вызывается при запуске веб-приложения
     @Override
     public void contextInitialized(ServletContextEvent event) {
         try {
@@ -22,7 +21,6 @@ public class RabbitMQListener implements ServletContextListener {
         }
     }
 
-    // Вызывается при остановке веб-приложения
     @Override
     public void contextDestroyed(ServletContextEvent event) {
         RabbitMQConfig.close();

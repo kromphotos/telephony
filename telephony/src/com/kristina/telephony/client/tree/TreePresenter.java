@@ -23,19 +23,17 @@ import com.kristina.telephony.shared.TelephonyException;
 
 public class TreePresenter implements CallEndedEventHandler, QueuePresenter.PhoneSelectionHandler, RefreshEventHandler {
     private static final String ERROR_UNKNOWN = "Произошла неизвестная ошибка!";
-    private static final String ERROR_NO_SELECTION = "Пожалуйста выберите сначала аппарат и телефон!";
+    private static final String ERROR_NO_SELECTION = "Пожалуйста, выберите сначала аппарат и телефон!";
 
     private TreeInterface view;
     private QueueView queueView;
 
-    //private List<Room> currentRooms = new ArrayList<>();
     private Map<Long, List<TreeViewData>> roomsMap = new LinkedHashMap<>();
     private Map<Long, String> roomNamesMap = new LinkedHashMap<>();
     private long roomsLoadVersion;
 
-    //то что нажато и то что мы будем проверять при нажатии на кнопку позвонить
     private Long selectedExtensionNumber;
-    private String selectedPhone;//с очереди приходит через хэндлер
+    private String selectedPhone;
 
     public TreePresenter(final TreeInterface view) {
         this.view = view;
@@ -63,7 +61,7 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         AppEventBus.get().addHandler(CallEndedEvent.TYPE, this);
         AppEventBus.get().addHandler(RefreshEvent.TYPE, this);
 
-        loadRooms();//загрузка комнат при старте
+        loadRooms();
     }
 
     public void go(FlowPanel roomsColumn, FlowPanel callsColumn) {
@@ -201,12 +199,10 @@ public class TreePresenter implements CallEndedEventHandler, QueuePresenter.Phon
         AppGwtService.get().answerCall(selectedExtensionNumber, selectedPhone, new AsyncCallback<Void>() {
             @Override
             public void onSuccess(Void result) {
-                //сброс выбора
                 selectedExtensionNumber = null;
                 selectedPhone = null;
                 updateAnswerButtonState();
 
-                //перезагружаем очередь и дерево и активные звонки
                 loadRooms();
 
                 AppEventBus.get().fireEvent(new AnswerCallEvent());

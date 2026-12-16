@@ -62,7 +62,7 @@ public class QueuePresenter implements CallEndedEventHandler, AnswerCallEventHan
                     return;
                 }
                 currentQueue = queue;
-                //если выбранного звонка больше нет в очереди то сбрасываем выбор
+                
                 if (selectedPhone != null && !queue.contains(selectedPhone)) {
                     selectedPhone = null;
 

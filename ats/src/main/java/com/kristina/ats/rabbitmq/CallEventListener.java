@@ -13,7 +13,7 @@ import com.kristina.ats.service.HistoryService;
 
 @Component
 public class CallEventListener {
-    private final ObjectMapper objectMapper;//Это объект библиотеки Jackson
+    private final ObjectMapper objectMapper;
     private final HistoryService historyService;
 
     public CallEventListener(ObjectMapper objectMapper,
@@ -22,14 +22,11 @@ public class CallEventListener {
         this.historyService = historyService;
     }
 
-    //отвечает за следующий участок — от очереди до Java-метода:
-    //Сообщение из ats.events передать в receive(...)
     @RabbitListener(queues = RabbitMQConfig.QUEUE_NAME)
     public void receive(Message message) {
         CallEvent event;
 
         try {
-            //читает JSON и создаёт CallEvent через конструктор @JsonCreator
             event = objectMapper.readValue(message.getBody(), CallEvent.class);
         } catch (IOException e) {
             throw new AmqpRejectAndDontRequeueException(

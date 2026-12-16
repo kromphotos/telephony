@@ -18,38 +18,32 @@ import com.kristina.ats.model.CallRequest;
 
 @Component
 public class TelephonyClient {
-    private final RestTemplate restTemplate;//объект для отправки http запросов
-    private final String baseUrl;//базовый адрес телефонии
+    private final RestTemplate restTemplate;
+    private final String baseUrl;
 
-    //RestTemplateBuilder builder — подготовленный Spring Boot объект для настройки HTTP-клиента
     public TelephonyClient(RestTemplateBuilder builder, @Value("${telephony.base-url}") String baseUrl) {
         this.restTemplate = builder
-                .setConnectTimeout(Duration.ofSeconds(2))//установка соединения
-                .setReadTimeout(Duration.ofSeconds(5))//ожидание данных при чтении ответа
-                .build();//Создаёт настроенный RestTemplate
+                .setConnectTimeout(Duration.ofSeconds(2))
+                .setReadTimeout(Duration.ofSeconds(5))
+                .build();
         this.baseUrl = baseUrl;
     }
 
-    //сборка и отправление запроса
     public int startCall(CallRequest callRequest) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);//Content-Type: application/json
+        headers.setContentType(MediaType.APPLICATION_JSON);
 
-        //собираем тело и заголовок в 1 объект
         HttpEntity<CallRequest> request = new HttpEntity<>(callRequest, headers);
 
-        //отправка запроса на телефоию
         try {
             return restTemplate
                     .postForEntity(baseUrl + "/api/calls", request, Void.class)
-                    //воид - указание, что тело ответа преобразовывать в Java-объект не нужно
-                    .getStatusCodeValue();//достаем из объекта число 200 и оно передается в контроллер
+                    .getStatusCodeValue();
         } catch (HttpStatusCodeException e) {
             return e.getRawStatusCode();
         }
     }
 
-    //отмена звонка
     public int cancelCall(String phoneNumber) {
         URI uri = UriComponentsBuilder.fromHttpUrl(baseUrl)
                 .pathSegment("api", "calls", "{phoneNumber}")
@@ -57,8 +51,6 @@ public class TelephonyClient {
                 .buildAndExpand(phoneNumber)
                 .toUri();
         try {
-            //DELETE отправляется по уже собранному адресу uri, без тела запроса
-            //путь зависит от номера-поэтому сами его собираем
             return restTemplate
                     .exchange(uri, HttpMethod.DELETE, HttpEntity.EMPTY, Void.class)
                     .getStatusCodeValue();

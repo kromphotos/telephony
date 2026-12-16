@@ -51,7 +51,6 @@ public class TelephonyEntryPoint implements EntryPoint {
 
         final Timer refreshTimer = new Timer() {
             @Override
-            //что будет выполняться через заданное кол-во секунд???
             public void run() {
                 AppEventBus.get().fireEvent(new RefreshEvent());
             }

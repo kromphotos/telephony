@@ -20,11 +20,8 @@ public class CallService {
     private static final Logger LOGGER = Logger.getLogger(CallService.class.getName());
 
     private final EventPublisher eventPublisher = new EventPublisher();
-    //входящие звонки(ключом является номер телефона)
     private final Map<String, IncomingCall> incomingCalls = new ConcurrentHashMap<>();
-    //активные разговоры(ключом явл добавочный номер оператора)
     private final Map<Long, ActiveCall> activeCalls = new ConcurrentHashMap<>();
-    //занятые аппараты(ключом явл добавочный номер оператора. значение - номер телефона)
     private final Map<Long, String> busyApparatus = new ConcurrentHashMap<>();
 
     private static final CallService INSTANCE = new CallService();
@@ -36,7 +33,6 @@ public class CallService {
     private CallService() {
     }
 
-    //1 запрос от АТС - добавление входящего звонка
     public synchronized void addIncomingCall(String phoneNumber) throws TelephonyException {
         if (incomingCalls.containsKey(phoneNumber)) {
             throw new TelephonyException("Call is already in queue!");
@@ -44,7 +40,6 @@ public class CallService {
         IncomingCall call = new IncomingCall(phoneNumber, new Date());
         incomingCalls.put(phoneNumber, call);
 
-        //публикация события incoming
         try {
             eventPublisher.publishIncoming(phoneNumber, call.getCreatedTime());
         } catch (IOException e) {
@@ -52,8 +47,6 @@ public class CallService {
         }
     }
 
-    //2 запрос от АТС - удалить звонок из очереди
-    //когда пользователь передумал звонить и сбросил(оператор еще не ответил)
     public synchronized void cancelIncomingCall(String phoneNumber) throws TelephonyException {
         IncomingCall removedCall = incomingCalls.remove(phoneNumber);
 
@@ -61,7 +54,6 @@ public class CallService {
             throw new TelephonyException("Call not in queue!");
         }
 
-        //публикация события cancelled
         try {
             eventPublisher.publishCancelled(phoneNumber, new Date());
         } catch (IOException e) {
@@ -69,7 +61,6 @@ public class CallService {
         }
     }
 
-    //3 запрос - посмотреть очередь(список номеров + отсортировано по времени)
     public List<String> getQueue() throws TelephonyException {
         return incomingCalls.values().stream()
                 .sorted(Comparator.comparing(IncomingCall::getCreatedTime))
@@ -77,8 +68,6 @@ public class CallService {
                 .collect(Collectors.toList());
     }
 
-    //4 запрос - ответить на звонок 
-    //параметры (внутренний номер + входящий номер)
     public synchronized void answerCall(Long extensionNumber, String phoneNumber, Apparatus apparatus) throws TelephonyException {
         if (busyApparatus.containsKey(extensionNumber)) {
             throw new TelephonyException("Apparatus is busy");
@@ -93,7 +82,7 @@ public class CallService {
         activeCall.setExtensionNumber(extensionNumber);
         activeCall.setOperatorName(apparatus.getOperatorName());
         activeCall.setPhoneNumber(phoneNumber);
-        activeCall.setStartedAt(new Date());//начало вызова
+        activeCall.setStartedAt(new Date());
 
         activeCalls.put(extensionNumber, activeCall);
         busyApparatus.put(extensionNumber, phoneNumber);
@@ -109,8 +98,6 @@ public class CallService {
         }
     }
 
-    //5 запрос - завершить звонок
-    //параметр - внутренний номер
     public synchronized void endCall(Long extensionNumber) throws TelephonyException {
         ActiveCall activeCall = activeCalls.get(extensionNumber);
 
@@ -132,13 +119,10 @@ public class CallService {
         }
     }
 
-    //6 запрос - посмотреть активные звонки(вывод - список разговоров)
     public List<ActiveCall> getActiveCalls() throws TelephonyException {
         return new ArrayList<>(activeCalls.values());
     }
 
-    //по добавочному номеру возвращет - занят ли аппарат
-    //если не нашел такого в занятых - вернет налл
     public String getPhoneNumberByExtension(Long extensionNumber) {
         return busyApparatus.get(extensionNumber);
     }

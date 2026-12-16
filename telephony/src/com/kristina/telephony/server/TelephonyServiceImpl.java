@@ -25,7 +25,7 @@ public class TelephonyServiceImpl implements TelephonyService {
 
     private static SqlSessionFactory sqlSessionFactory;
 
-    private final CallService callService = CallService.getInstance();//хранилище данных в памяти
+    private final CallService callService = CallService.getInstance();
 
     private static final Logger LOGGER = Logger.getLogger(TelephonyServiceImpl.class.getName());
 
@@ -47,7 +47,6 @@ public class TelephonyServiceImpl implements TelephonyService {
         return new RoomDaoImpl(mapper);
     }
 
-    //операция 3 - посмотреть очередь 
     @Override
     public List<String> getQueue() throws TelephonyException {
         try {
@@ -57,7 +56,6 @@ public class TelephonyServiceImpl implements TelephonyService {
         }
     }
 
-    //операция 4 - ответ на звонок
     @Override
     public void answerCall(Long extensionNumber, String phoneNumber) throws TelephonyException {
         if (extensionNumber == null || phoneNumber == null) {
@@ -78,7 +76,6 @@ public class TelephonyServiceImpl implements TelephonyService {
         callService.answerCall(extensionNumber, phoneNumber, apparatus);
     }
 
-    //операция 5 - завершение звонка
     @Override
     public void endCall(Long extensionNumber) throws TelephonyException {
         if (extensionNumber == null) {
@@ -99,7 +96,6 @@ public class TelephonyServiceImpl implements TelephonyService {
         callService.endCall(extensionNumber);
     }
 
-    //операция 6 - просмотр активных звонков
     @Override
     public List<ActiveCall> getActiveCalls() throws TelephonyException {
         try {
@@ -109,7 +105,6 @@ public class TelephonyServiceImpl implements TelephonyService {
         }
     }
 
-    //операция 7 - посмотреть комнаты
     @Override
     public List<Room> getRooms() throws TelephonyException {
         try (SqlSession session = sqlSessionFactory.openSession()) {
@@ -119,14 +114,12 @@ public class TelephonyServiceImpl implements TelephonyService {
         }
     }
 
-    //операция 8 - статус аппаратов в комнате 
     @Override
     public List<Apparatus> getApparatusInRoom(Long roomId) throws TelephonyException {
         if (roomId == null) {
             throw new TelephonyException("Room is not found!");
         }
 
-        //проверка - есть ли вообще такая комната айдишник которой ввели????
         Room room;
         try (SqlSession session = sqlSessionFactory.openSession()) {
             room = getRoomDao(session).findById(roomId);

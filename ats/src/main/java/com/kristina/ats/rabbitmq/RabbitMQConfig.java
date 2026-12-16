@@ -24,13 +24,11 @@ public class RabbitMQConfig {
         return new Queue(QUEUE_NAME, true);
     }
 
-    //отвечает за путь от обменника до очереди:
-    //Сообщение с ключом call.event положить в ats.events
     @Bean
     public Binding atsEventsBinding(Queue atsEventsQueue,
                                    DirectExchange telephonyExchange) {
-        return BindingBuilder.bind(atsEventsQueue) //взять очередь ats.events
-                .to(telephonyExchange) //привязать её к telephony.events
-                .with(ROUTING_KEY); //принимать сообщения с ключом call.event
+        return BindingBuilder.bind(atsEventsQueue)
+                .to(telephonyExchange) 
+                .with(ROUTING_KEY); 
     }
 }

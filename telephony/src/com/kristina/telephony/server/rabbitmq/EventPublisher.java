@@ -16,9 +16,8 @@ public class EventPublisher {
 
     private static final String ISO_8601_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'";
 
-    //отправка события в RabbitMQ
     private void publish(EventMessage event) throws IOException {
-        Connection connection = RabbitMQConfig.getConnection();//получаем соединение. не открываем новое!
+        Connection connection = RabbitMQConfig.getConnection();
         Channel channel = null;
         try {
             channel = connection.createChannel();
@@ -40,9 +39,8 @@ public class EventPublisher {
         }
     }
 
-    //форматирование даты
     private String formatTime(Date date) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat(ISO_8601_FORMAT);//шаблон даты
+        SimpleDateFormat dateFormat = new SimpleDateFormat(ISO_8601_FORMAT);
         dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
         return dateFormat.format(date);
     }

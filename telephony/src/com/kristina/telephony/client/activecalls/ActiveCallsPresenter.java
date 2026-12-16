@@ -18,7 +18,7 @@ import com.kristina.telephony.shared.TelephonyException;
 
 public class ActiveCallsPresenter implements AnswerCallEventHandler, RefreshEventHandler {
     private static final String ERROR_UNKNOWN = "Произошла неизвесная ошибка!";
-    private static final String ERROR_NO_SELECTION = "Пожалуйста выберите звонок!";
+    private static final String ERROR_NO_SELECTION = "Пожалуйста, выберите звонок!";
 
     private ActiveCallsInterface view;
 

@@ -21,7 +21,6 @@ public class CallController {
         this.telephonyClient = telephonyClient;
     }
     
-    //куда приходит запрос - позвонить(с клиента АТС на сервер АТС)
     @PostMapping(path = "/calls", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> startCall(@RequestBody CallRequest callRequest) {
         String phoneNumber = callRequest.getPhoneNumber();
@@ -29,16 +28,14 @@ public class CallController {
             return ResponseEntity.badRequest().build();
         }
         
-        //здесь начинается отправка на телефониую запроса
         try {
             int status = telephonyClient.startCall(callRequest);
-            return ResponseEntity.status(status).build();//создаёт новый HTTP-ответ, уже от АТС её клиенту
+            return ResponseEntity.status(status).build();
         } catch (ResourceAccessException e) {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY).build();
         }
     }
     
-    //номер берем из пути а не из тела запроса!
     @DeleteMapping("/calls/{phoneNumber}")
     public ResponseEntity<Void> cancelCall(@PathVariable("phoneNumber") String phoneNumber) {
         if (phoneNumber.trim().isEmpty()) {

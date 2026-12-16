@@ -7,9 +7,9 @@ services:
       POSTGRES_PASSWORD: telephony_dev
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ./telephony/sql/1-createtables.sql:/docker-entrypoint-initdb.d/1-createtables.sql:ro
-      - ./telephony/sql/2-constraints.sql:/docker-entrypoint-initdb.d/2-constraints.sql:ro
-      - ./telephony/sql/3-dataentry.sql:/docker-entrypoint-initdb.d/3-dataentry.sql:ro
+      - ./telephony/sql/001-createtables.sql:/docker-entrypoint-initdb.d/001-createtables.sql:ro
+      - ./telephony/sql/002-constraints.sql:/docker-entrypoint-initdb.d/002-constraints.sql:ro
+      - ./telephony/sql/003-dataentry.sql:/docker-entrypoint-initdb.d/003-dataentry.sql:ro
 
   rabbitmq:
     image: rabbitmq:4-management

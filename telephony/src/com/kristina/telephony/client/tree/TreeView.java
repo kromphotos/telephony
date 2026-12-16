@@ -46,12 +46,12 @@ public class TreeView extends Composite implements TreeInterface {
 
         treePanel = new VerticalPanel();
         ScrollPanel scrollPanel = new ScrollPanel(treePanel);
-        scrollPanel.setWidth("100%"); // Список занимает всю ширину блока комнат.
-        scrollPanel.setHeight("390px"); // Высота видимой области дерева.
-        scrollPanel.getElement().getStyle().setProperty("boxSizing", "border-box"); // Рамка и отступ входят в размер.
-        scrollPanel.getElement().getStyle().setProperty("border", "1px solid #8797a6"); // Рамка толщиной 1 px.
-        scrollPanel.getElement().getStyle().setPadding(6, Unit.PX); // Отступ от рамки до содержимого.
-        scrollPanel.getElement().getStyle().setBackgroundColor("#edf0f3"); // Светло-серый фон.
+        scrollPanel.setWidth("100%"); 
+        scrollPanel.setHeight("390px"); 
+        scrollPanel.getElement().getStyle().setProperty("boxSizing", "border-box"); 
+        scrollPanel.getElement().getStyle().setProperty("border", "1px solid #8797a6"); 
+        scrollPanel.getElement().getStyle().setPadding(6, Unit.PX); 
+        scrollPanel.getElement().getStyle().setBackgroundColor("#edf0f3"); 
 
         errorLabel = new Label();
         errorLabel.getElement().getStyle().setColor("red");
@@ -64,13 +64,10 @@ public class TreeView extends Composite implements TreeInterface {
         answerButton.getElement().getStyle().setProperty("borderRadius", "4px");
 
         FlowPanel header = new FlowPanel();
-        // Ставим заголовок и кнопку в одну строку.
+
         header.getElement().getStyle().setProperty("display", "flex");
-        // Выравниваем их по центру по высоте.
         header.getElement().getStyle().setProperty("alignItems", "center");
-        // Разводим заголовок и кнопку к противоположным краям.
         header.getElement().getStyle().setProperty("justifyContent", "space-between");
-        // Оставляем 6 px между этой строкой и рамкой списка.
         header.getElement().getStyle().setMarginBottom(6, Unit.PX);
 
         header.add(roomsHeader);
@@ -104,7 +101,6 @@ public class TreeView extends Composite implements TreeInterface {
             roomLabel.getElement().getStyle().setPaddingBottom(4, Unit.PX);
             treePanel.add(roomLabel);
 
-            //список аппаратов у комнаты
             if (apparatuses != null && !apparatuses.isEmpty()) {
                 for (final TreeViewData app : apparatuses) {
                     String text = app.getExtensionNumber() + EMPTY_STRING + app.getOperatorName();

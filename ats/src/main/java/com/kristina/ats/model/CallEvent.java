@@ -5,7 +5,7 @@ import java.time.Instant;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-//пропустить поля у которых значение налл(не добавлять их в результат)
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CallEvent {
     public enum Type {
